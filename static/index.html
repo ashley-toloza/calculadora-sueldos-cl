@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Sueldos y Boletas - Chile</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Encabezado -->
+  <header class="bg-indigo-700 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight">Calculadora Laboral Chile</h1>
+        <p class="text-indigo-200 text-sm">Sueldo líquido por contrato, boleta de honorarios y comparador</p>
+      </div>
+      <a href="/docs" target="_blank"
+         class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/40 transition">
+        Ver API Docs (/docs)
+      </a>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-8">
+
+    <!-- Navegación por pestañas -->
+    <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1.5 rounded-xl mb-6">
+      <button type="button" onclick="cambiarTab('contrato')" id="tab-btn-contrato"
+              class="tab-btn py-2.5 px-4 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow transition">
+        Contrato
+      </button>
+      <button type="button" onclick="cambiarTab('boleta')" id="tab-btn-boleta"
+              class="tab-btn py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+        Boleta Honorarios
+      </button>
+      <button type="button" onclick="cambiarTab('comparador')" id="tab-btn-comparador"
+              class="tab-btn py-2.5 px-4 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+        Comparador
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Columna izquierda: Formularios -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+
+        <!-- FORMULARIO 1: CONTRATO -->
+        <form id="form-contrato" class="space-y-4">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2">Cálculo Sueldo por Contrato</h2>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Sueldo Bruto (CLP)</label>
+            <input type="number" id="c-bruto" value="1200000" step="any" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Tipo de Contrato</label>
+            <select id="c-tipo"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="indefinido">Indefinido (0.6% Seguro Cesantía)</option>
+              <option value="plazo_fijo">Plazo Fijo (0% Seguro Cesantía trabajador)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">AFP (%)</label>
+              <input type="number" id="c-afp" value="11.44" step="0.01" required
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Salud (%)</label>
+              <input type="number" id="c-salud" value="7.0" step="0.01" required
+                     class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 text-sm text-slate-700 pt-1 cursor-pointer">
+            <input type="checkbox" id="c-cesantia" checked class="rounded text-indigo-600 focus:ring-indigo-500" />
+            Incluir descuento de Seguro de Cesantía (si aplica)
+          </label>
+
+          <button type="submit"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition">
+            Calcular Sueldo Contrato
+          </button>
+        </form>
+
+        <!-- FORMULARIO 2: BOLETA -->
+        <form id="form-boleta" class="space-y-4 hidden">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2">Cálculo Boleta de Honorarios</h2>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Modo de Cálculo</label>
+            <select id="b-modo"
+                    class="w-full rounded-lg border border-slate-300 px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="bruto_a_liquido">Tengo el monto Bruto → Quiero saber el Líquido</option>
+              <option value="liquido_a_bruto">Quiero recibir un Líquido → Calcular el Bruto</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Monto (CLP)</label>
+            <input type="number" id="b-monto" value="1000000" step="any" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Retención Legal (%)</label>
+            <input type="number" id="b-tasa" value="15.25" step="0.01" required
+                   class="w-full rounded-lg border border-slate-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <button type="submit"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition">
+            Calcular Boleta
+          </button>
+        </form>
+
+        <!-- FORMULARIO 3: COMPARADOR -->
+        <form id="form-comparador" class="space-y-4 hidden">
+          <h2 class="text-lg font-bold text-slate-800 border-b pb-2">Comparar Contrato vs. Boleta</h2>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">Escenario Contrato</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Sueldo Bruto (CLP)</label>
+                <input type="number" id="comp-c-bruto" value="1500000" step="any" required
+                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Tipo Contrato</label>
+                <select id="comp-c-tipo" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">
+                  <option value="indefinido">Indefinido</option>
+                  <option value="plazo_fijo">Plazo Fijo</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">AFP (%)</label>
+                <input type="number" id="comp-c-afp" value="11.44" step="0.01" required
+                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Salud (%)</label>
+                <input type="number" id="comp-c-salud" value="7.0" step="0.01" required
+                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="comp-c-cesantia" checked class="rounded text-indigo-600" />
+              Incluir Seguro de Cesantía
+            </label>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700">Escenario Boleta</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Monto (CLP)</label>
+                <input type="number" id="comp-b-monto" value="1500000" step="any" required
+                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Modo</label>
+                <select id="comp-b-modo" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white">
+                  <option value="bruto_a_liquido">Bruto a Líquido</option>
+                  <option value="liquido_a_bruto">Líquido a Bruto</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Retención (%)</label>
+                <input type="number" id="comp-b-tasa" value="15.25" step="0.01" required
+                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <button type="submit"
+                  class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-sm transition">
+            Comparar Modalidades
+          </button>
+        </form>
+      </section>
+
+      <!-- Columna derecha: Panel de resultados -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-lg font-bold text-slate-800 border-b pb-2 mb-4">Resultado</h2>
+
+        <div id="resultado-vacio" class="text-sm text-slate-500 py-8 text-center">
+          Completa los datos y presiona calcular para consultar la API.
+        </div>
+
+        <div id="resultado-error" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-xl p-4 text-sm space-y-1"></div>
+
+        <div id="resultado-contenido" class="hidden space-y-3"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const formatoCLP = (valor) => {
+      return new Intl.NumberFormat("es-CL", {
+        style: "currency",
+        currency: "CLP",
+        maximumFractionDigits: 0,
+      }).format(valor);
+    };
+
+    function cambiarTab(tab) {
+      const tabs = ["contrato", "boleta", "comparador"];
+      tabs.forEach((t) => {
+        const form = document.getElementById(`form-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tab) {
+          form.classList.remove("hidden");
+          btn.classList.add("bg-white", "text-indigo-700", "shadow");
+          btn.classList.remove("text-slate-600");
+        } else {
+          form.classList.add("hidden");
+          btn.classList.remove("bg-white", "text-indigo-700", "shadow");
+          btn.classList.add("text-slate-600");
+        }
+      });
+      limpiarPanelResultado();
+    }
+
+    function limpiarPanelResultado() {
+      document.getElementById("resultado-vacio").classList.remove("hidden");
+      document.getElementById("resultado-error").classList.add("hidden");
+      document.getElementById("resultado-contenido").classList.add("hidden");
+    }
+
+    function mostrarError(detalle) {
+      document.getElementById("resultado-vacio").classList.add("hidden");
+      document.getElementById("resultado-contenido").classList.add("hidden");
+
+      const box = document.getElementById("resultado-error");
+      box.classList.remove("hidden");
+
+      if (Array.isArray(detalle)) {
+        box.innerHTML = `<p class="font-semibold">Error de validación (422):</p>` +
+          detalle.map(err => `<p>• <strong>${err.loc.slice(1).join(".")}</strong>: ${err.msg}</p>`).join("");
+      } else {
+        box.innerHTML = `<p class="font-semibold">Ocurrió un error:</p><p>${detalle}</p>`;
+      }
+    }
+
+    function mostrarFilas(filas, destacado) {
+      document.getElementById("resultado-vacio").classList.add("hidden");
+      document.getElementById("resultado-error").classList.add("hidden");
+
+      const cont = document.getElementById("resultado-contenido");
+      cont.classList.remove("hidden");
+
+      const htmlFilas = filas.map(([label, val, negativo]) => `
+        <div class="flex justify-between items-center text-sm py-1.5 border-b border-slate-100">
+          <span class="text-slate-600">${label}</span>
+          <span class="font-medium ${negativo ? "text-rose-600" : "text-slate-800"}">${val}</span>
+        </div>
+      `).join("");
+
+      cont.innerHTML = `
+        <div class="space-y-1">${htmlFilas}</div>
+        <div class="mt-4 p-4 rounded-xl bg-indigo-50 border border-indigo-100 flex justify-between items-center">
+          <span class="text-sm font-semibold text-indigo-900">${destacado.label}</span>
+          <span class="text-xl font-bold text-indigo-700">${destacado.valor}</span>
+        </div>
+      `;
+    }
+
+    async function enviarPeticion(endpoint, payload) {
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          mostrarError(data.detail || "Error en la solicitud");
+          return null;
+        }
+        return data;
+      } catch (err) {
+        mostrarError("No se pudo conectar con el servidor FastAPI.");
+        return null;
+      }
+    }
+
+    // Submit Contrato
+    document.getElementById("form-contrato").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        sueldo_bruto: parseFloat(document.getElementById("c-bruto").value),
+        tipo_contrato: document.getElementById("c-tipo").value,
+        porcentaje_afp: parseFloat(document.getElementById("c-afp").value),
+        porcentaje_salud: parseFloat(document.getElementById("c-salud").value),
+        incluir_seguro_cesantia: document.getElementById("c-cesantia").checked,
+      };
+      const data = await enviarPeticion("/contrato", payload);
+      if (data) {
+        mostrarFilas([
+          ["Sueldo Bruto", formatoCLP(data.sueldo_bruto), false],
+          ["Descuento AFP", `- ${formatoCLP(data.descuento_afp)}`, true],
+          ["Descuento Salud", `- ${formatoCLP(data.descuento_salud)}`, true],
+          ["Seguro Cesantía", `- ${formatoCLP(data.descuento_cesantia)}`, true],
+          ["Total Descuentos", `- ${formatoCLP(data.total_descuentos)}`, true],
+        ], {
+          label: "Sueldo Líquido",
+          valor: formatoCLP(data.sueldo_liquido),
+        });
+      }
+    });
+
+    // Submit Boleta
+    document.getElementById("form-boleta").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        monto: parseFloat(document.getElementById("b-monto").value),
+        modo: document.getElementById("b-modo").value,
+        tasa_retencion: parseFloat(document.getElementById("b-tasa").value),
+      };
+      const data = await enviarPeticion("/boleta", payload);
+      if (data) {
+        mostrarFilas([
+          ["Monto Bruto Boleta", formatoCLP(data.monto_bruto), false],
+          [`Retención (${data.retencion_porcentaje}%)`, `- ${formatoCLP(data.monto_retencion)}`, true],
+        ], {
+          label: "Monto Líquido",
+          valor: formatoCLP(data.monto_liquido),
+        });
+      }
+    });
+
+    // Submit Comparador
+    document.getElementById("form-comparador").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        contrato: {
+          sueldo_bruto: parseFloat(document.getElementById("comp-c-bruto").value),
+          tipo_contrato: document.getElementById("comp-c-tipo").value,
+          porcentaje_afp: parseFloat(document.getElementById("comp-c-afp").value),
+          porcentaje_salud: parseFloat(document.getElementById("comp-c-salud").value),
+          incluir_seguro_cesantia: document.getElementById("comp-c-cesantia").checked,
+        },
+        boleta: {
+          monto: parseFloat(document.getElementById("comp-b-monto").value),
+          modo: document.getElementById("comp-b-modo").value,
+          tasa_retencion: parseFloat(document.getElementById("comp-b-tasa").value),
+        },
+      };
+      const data = await enviarPeticion("/comparador", payload);
+      if (data) {
+        const dif = data.diferencia_mensual_contrato_menos_boleta;
+        const signo = dif >= 0 ? "+" : "";
+        mostrarFilas([
+          ["Líquido Mensual Contrato", formatoCLP(data.liquido_mensual_contrato), false],
+          ["Líquido Mensual Boleta", formatoCLP(data.liquido_mensual_boleta), false],
+          ["Diferencia Mensual (Contrato - Boleta)", `${signo}${formatoCLP(dif)}`, dif < 0],
+        ], {
+          label: "Diferencia Anual Proyectada",
+          valor: `${data.diferencia_anual_proyectada >= 0 ? "+" : ""}${formatoCLP(data.diferencia_anual_proyectada)}`,
+        });
+      }
+    });
+  </script>
+</body>
+</html>
