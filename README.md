@@ -13,20 +13,28 @@ API REST desarrollada con **FastAPI** y **Pydantic**, acompañada de una interfa
 ## Puesta en marcha
 
 1. Activar el entorno virtual:
-   ```bash
-   source .venv/Scripts/activate
-Instalar dependencias:
 
-Bash
+```bash
+source .venv/Scripts/activate
+```
+
+2. Instalar dependencias:
+
+```bash
 pip install -r requirements.txt
-Levantar el servidor:
+```
 
-Bash
+3. Levantar el servidor:
+
+```bash
 uvicorn app.main:app --reload
-Interfaz web: http://127.0.0.1:8000/
+```
 
-Documentación interactiva: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8000/
+- Documentación interactiva: http://127.0.0.1:8000/docs
 
-Pruebas automatizadas
-Bash
+## Pruebas automatizadas
+
+```bash
 python -m pytest -v
+```
